@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notes</title>
+<style>
+:root{--bg:#f6f4f0;--card:#fff;--ink:#2b2a28;--mut:#6d6a65;--acc:#3d6b6b;--line:#e2ded6;--warn:#9a3b3b}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1d1f;--card:#26282b;--ink:#e8e6e2;--mut:#a09d97;--acc:#7fb3b3;--line:#3a3c40;--warn:#d98080}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;gap:8px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:17px;margin:0 auto 0 0}main{max-width:980px;margin:auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;border-radius:7px;cursor:pointer}
+button.p{background:var(--acc);color:#fff;border-color:var(--acc)}button.w{color:var(--warn)}
+input,textarea,select{font:inherit;width:100%;padding:7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:10px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+.tabs button.on{background:var(--acc);color:#fff}table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600}
+.hide{display:none!important}.m{color:var(--mut);font-size:13px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chk{display:flex;gap:6px;align-items:center;color:var(--ink)}.chk input{width:auto}
+.bar{height:10px;background:var(--acc);border-radius:3px}
+#cover{position:fixed;inset:0;background:var(--bg);z-index:9;padding:40px;color:var(--mut)}
+</style></head><body>
+<div id="cover" class="hide">Nothing here. Click to return.</div>
+
+<section id="lock"><main><div class="card" style="max-width:420px;margin:60px auto">
+<h2 id="lockTitle" style="margin-top:0">Unlock</h2>
+<p class="m" id="lockMsg"></p>
+<label>Passphrase<input type="password" id="pw" autocomplete="off"></label>
+<label id="pw2wrap" class="hide">Confirm passphrase<input type="password" id="pw2" autocomplete="off"></label>
+<div class="row"><button class="p" id="unlockBtn">Unlock</button><span class="m" id="lockErr" style="color:var(--warn)"></span></div>
+<p class="m" style="margin-top:16px">Your data is encrypted on this device with your passphrase. If the passphrase is lost, the data can't be recovered.</p>
+<p class="m"><a href="#" id="importLocked">Restore from a backup file</a></p>
+</div></main></section>
+
+<section id="app" class="hide">
+<header><h1>Notes</h1>
+<div class="row tabs"><button data-t="new" class="on">New entry</button><button data-t="log">Log</button><button data-t="dates">Key dates</button><button data-t="review">Review</button><button data-t="settings">Settings</button></div>
+<button id="hideBtn" title="Shortcut: Esc">Hide</button><button id="lockBtn">Lock</button></header>
+<main>
+
+<div id="t-new" class="card">
+<h2 style="margin-top:0" id="formTitle">New entry</h2>
+<div class="g">
+<label>Date<input type="date" id="f_date"></label>
+<label>Days to nearest key date<input id="f_days" readonly placeholder="Add key dates to calculate"></label>
+<label>Dream code<input id="f_code" list="codes" placeholder="e.g., R1, D2"><datalist id="codes"></datalist></label>
+</div>
+<label>Setting / key images (short)<input id="f_images" placeholder="e.g., bare room, dark objects, light"></label>
+<div class="g">
+<label>Fear <span id="v_fear">0</span>/10<input type="range" min="0" max="10" value="0" id="f_fear"></label>
+<label>Shame <span id="v_shame">0</span>/10<input type="range" min="0" max="10" value="0" id="f_shame"></label>
+<label>Helplessness <span id="v_help">0</span>/10<input type="range" min="0" max="10" value="0" id="f_help"></label>
+</div>
+<div class="row" style="margin-bottom:10px">
+<label class="chk"><input type="checkbox" id="f_lucid">Lucid</label>
+<label class="chk"><input type="checkbox" id="f_escape">Woke to escape</label>
+</div>
+<label>Body on waking<input id="f_body" placeholder="e.g., HR up, sweating, numb, couldn't move"></label>
+<div class="g">
+<label>Lowest SpO₂ (%)<input type="number" id="f_spo2" min="50" max="100"></label>
+<label>Pulse spike before waking?<select id="f_spike"><option value="">—</option><option>Yes</option><option>No</option><option>Unsure</option></select></label>
+<label>Time awake (min)<input type="number" id="f_awake" min="0"></label>
+</div>
+<div class="g">
+<label>Day-before stress <span id="v_stress">0</span>/10<input type="range" min="0" max="10" value="0" id="f_stress"></label>
+<label>After-wake routine used<input id="f_routine" placeholder="e.g., light on, grounding"></label>
+</div>
+<label>Day before / possible triggers<textarea id="f_before" rows="2"></textarea></label>
+<label>Other notes (use your own shorthand)<textarea id="f_notes" rows="3"></textarea></label>
+<div class="row"><button class="p" id="saveBtn">Save entry</button><button id="cancelEdit" class="hide">Cancel edit</button><span class="m" id="saveMsg"></span></div>
+</div>
+
+<div id="t-log" class="card hide">
+<div class="row" style="justify-content:space-between"><h2 style="margin:0">Log</h2>
+<div class="row"><input id="filter" placeholder="Filter by code or word" style="width:200px"></div></div>
+<div style="overflow-x:auto;margin-top:10px"><table><thead><tr><th>Date</th><th>To key</th><th>Code</th><th>Images</th><th>F/S/H</th><th>Lucid</th><th>Escape</th><th>Body</th><th>SpO₂</th><th></th></tr></thead><tbody id="logBody"></tbody></table></div>
+<p class="m" id="logEmpty">No entries yet.</p>
+</div>
+
+<div id="t-dates" class="card hide">
+<h2 style="margin-top:0">Key dates</h2>
+<p class="m">Add dates that recur each year. Movable holidays are recalculated every year. Use a code label that only you understand.</p>
+<div class="g">
+<label>Type<select id="kd_type">
+<option value="preset">Holiday (movable or fixed)</option>
+<option value="fixed">Fixed date (MM-DD)</option>
+<option value="nth">Weekday rule (e.g., 4th Thursday of November)</option>
+<option value="easter">Days before/after Easter</option>
+</select></label>
+<label id="w_preset">Holiday<select id="kd_preset"></select></label>
+<label id="w_md" class="hide">Date (MM-DD)<input id="kd_md" placeholder="e.g., 12-13"></label>
+<label id="w_nth" class="hide">Rule<span class="row" style="flex-wrap:nowrap">
+<select id="kd_nth"><option value="1">1st</option><option value="2">2nd</option><option value="3">3rd</option><option value="4">4th</option><option value="5">5th</option><option value="-1">Last</option></select>
+<select id="kd_wd"><option value="0">Sun</option><option value="1">Mon</option><option value="2">Tue</option><option value="3">Wed</option><option value="4">Thu</option><option value="5">Fri</option><option value="6">Sat</option></select>
+<select id="kd_mon"></select></span></label>
+<label id="w_easter" class="hide">Days from Easter (negative = before)<input type="number" id="kd_eoff" value="0"></label>
+</div>
+<div class="g">
+<label>Start offset in days (e.g., −1 for the eve)<input type="number" id="kd_off" value="0"></label>
+<label>Length in days (1 = single day)<input type="number" id="kd_span" value="1" min="1" max="60"></label>
+<label>Code label<input id="kd_label" placeholder="Optional; defaults to holiday name"></label>
+</div>
+<div class="row"><button class="p" id="kdAdd">Add</button><span class="m" id="kdPreview"></span></div>
+<table style="margin-top:12px"><thead><tr><th>Rule</th><th>Label</th><th>Next</th><th>Next in</th><th></th></tr></thead><tbody id="kdBody"></tbody></table>
+</div>
+
+<div id="t-review" class="card hide">
+<h2 style="margin-top:0">Review</h2>
+<div class="row"><label style="margin:0">Year<select id="rvYear" style="width:120px"></select></label></div>
+<h3>Entries per month</h3><div id="rvMonths"></div>
+<h3>Codes by month</h3><div style="overflow-x:auto"><table id="rvCodes"></table></div>
+<h3>Average intensity by days before a key date</h3><div style="overflow-x:auto"><table id="rvLead"></table></div>
+<h3>Other patterns</h3><div id="rvOther" class="m"></div>
+</div>
+
+<div id="t-settings" class="card hide">
+<h2 style="margin-top:0">Settings</h2>
+<label>Auto-lock after inactivity (minutes)<input type="number" id="s_idle" min="1" max="120" style="width:120px"></label>
+<div class="row" style="margin-bottom:14px"><button id="saveSettings">Save settings</button></div>
+<h3>Backup</h3>
+<p class="m">A backup file stays encrypted and can only be opened with your passphrase.</p>
+<div class="row"><button id="exportBtn">Download encrypted backup</button><button id="importBtn">Restore from backup</button></div>
+<h3>Change passphrase</h3>
+<div class="row"><input type="password" id="np1" placeholder="New passphrase" style="width:200px"><input type="password" id="np2" placeholder="Confirm" style="width:200px"><button id="chPw">Change</button></div>
+<h3>Erase</h3><button class="w" id="wipe">Erase all data on this device</button>
+<p class="m" id="setMsg"></p>
+</div>
+</main></section>
+<input type="file" id="fileIn" accept=".txt,.json" class="hide">
+
+<script>
+const KEY='nt_vault_v1';const $=id=>document.getElementById(id);
+let state=null,cryptoKey=null,salt=null,editId=null,idleT=null;
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function derive(pw,s){const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
+return crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:310000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function sealed(){const iv=crypto.getRandomValues(new Uint8Array(12));
+const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},cryptoKey,enc.encode(JSON.stringify(state)));
+return JSON.stringify({v:1,salt:b64(salt),iv:b64(iv),ct:b64(ct)})}
+async function persist(){localStorage.setItem(KEY,await sealed())}
+async function openVault(raw,pw){const o=JSON.parse(raw);const s=ub64(o.salt);const k=await derive(pw,s);
+const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(o.iv)},k,ub64(o.ct));return{k,s,data:JSON.parse(dec.decode(pt))}}
+
+const isNew=()=>!localStorage.getItem(KEY);
+function showLock(){state=null;cryptoKey=null;$('app').classList.add('hide');$('lock').classList.remove('hide');$('pw').value='';$('pw2').value='';$('lockErr').textContent='';
+if(isNew()){$('lockTitle').textContent='Set a passphrase';$('lockMsg').textContent='Choose a passphrase only you know. It encrypts everything you write here.';$('pw2wrap').classList.remove('hide');$('unlockBtn').textContent='Create'}
+else{$('lockTitle').textContent='Unlock';$('lockMsg').textContent='';$('pw2wrap').classList.add('hide');$('unlockBtn').textContent='Unlock'}
+setTimeout(()=>$('pw').focus(),50)}
+$('unlockBtn').onclick=async()=>{const pw=$('pw').value;if(!pw){return}
+try{if(isNew()){if(pw.length<6){$('lockErr').textContent='Use at least 6 characters.';return}if(pw!==$('pw2').value){$('lockErr').textContent='Passphrases do not match.';return}
+salt=crypto.getRandomValues(new Uint8Array(16));cryptoKey=await derive(pw,salt);state={entries:[],dates:[],settings:{idle:5}};await persist()}
+else{const r=await openVault(localStorage.getItem(KEY),pw);cryptoKey=r.k;salt=r.s;state=r.data}
+enterApp()}catch(e){$('lockErr').textContent='That passphrase did not work.'}};
+$('pw').onkeydown=$('pw2').onkeydown=e=>{if(e.key==='Enter')$('unlockBtn').click()};
+
+function enterApp(){$('lock').classList.add('hide');$('app').classList.remove('hide');resetForm();renderAll();tab('new');bumpIdle()}
+function bumpIdle(){clearTimeout(idleT);if(state)idleT=setTimeout(showLock,(state.settings.idle||5)*60000)}
+['click','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,bumpIdle));
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state)showLock()});
+$('lockBtn').onclick=showLock;
+function hideNow(){$('cover').classList.remove('hide');document.title='New Tab';showLock()}
+$('hideBtn').onclick=hideNow;$('cover').onclick=()=>{$('cover').classList.add('hide');document.title='Notes'};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&state)hideNow()});
+
+function tab(t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+['new','log','dates','review','settings'].forEach(x=>$('t-'+x).classList.toggle('hide',x!==t));if(t==='review')renderReview();if(t==='settings')$('s_idle').value=state.settings.idle}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const MONS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WDS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
+function nthWd(y,mon,nth,wd){if(nth===-1){const last=new Date(y,mon,0);return new Date(y,mon-1,last.getDate()-((last.getDay()-wd+7)%7))}
+const first=new Date(y,mon-1,1);const d=1+((wd-first.getDay()+7)%7)+(nth-1)*7;const r=new Date(y,mon-1,d);return r.getMonth()===mon-1?r:null}
+const addD=(dt,n)=>new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()+n);
+// Preset holidays (US). span = default length in days, off = default start offset.
+const PRESETS=[
+['grp','Christian / church calendar'],
+['easter','Easter Sunday',{type:'easter',eoff:0}],
+['goodfri','Good Friday',{type:'easter',eoff:-2}],
+['holyweek','Holy Week (Palm Sunday–Easter)',{type:'easter',eoff:-7,span:8}],
+['palm','Palm Sunday',{type:'easter',eoff:-7}],
+['maundy','Maundy Thursday',{type:'easter',eoff:-3}],
+['ash','Ash Wednesday',{type:'easter',eoff:-46}],
+['lent','Lent (Ash Wednesday–Holy Saturday)',{type:'easter',eoff:-46,span:46}],
+['mardi','Mardi Gras / Shrove Tuesday',{type:'easter',eoff:-47}],
+['ascension','Ascension Thursday',{type:'easter',eoff:39}],
+['pentecost','Pentecost',{type:'easter',eoff:49}],
+['advent','Advent (1st Sunday of Advent–Christmas Eve)',{type:'advent',toEve:true}],
+['advent1','First Sunday of Advent',{type:'advent',span:1}],
+['christmaseve','Christmas Eve',{type:'fixed',md:'12-24'}],
+['christmas','Christmas Day',{type:'fixed',md:'12-25'}],
+['twelve','Twelve Days of Christmas (Dec 25–Jan 5)',{type:'fixed',md:'12-25',span:12}],
+['epiphany','Epiphany',{type:'fixed',md:'01-06'}],
+['allhallows','All Hallows Eve / All Saints / All Souls (Oct 31–Nov 2)',{type:'fixed',md:'10-31',span:3}],
+['lucy','St. Lucy (Lucia)',{type:'fixed',md:'12-13'}],
+['nicholas','St. Nicholas',{type:'fixed',md:'12-06'}],
+['grp','LDS calendar'],
+['gcapr','General Conference – April (Sat–Sun)',{type:'nth',nth:1,wd:0,mon:4,off:-1,span:2}],
+['gcoct','General Conference – October (Sat–Sun)',{type:'nth',nth:1,wd:0,mon:10,off:-1,span:2}],
+['pioneer','Pioneer Day',{type:'fixed',md:'07-24'}],
+['grp','US holidays'],
+['newyear','New Year\'s Day',{type:'fixed',md:'01-01'}],
+['nye','New Year\'s Eve',{type:'fixed',md:'12-31'}],
+['mlk','Martin Luther King Jr. Day (3rd Mon Jan)',{type:'nth',nth:3,wd:1,mon:1}],
+['valentine','Valentine\'s Day',{type:'fixed',md:'02-14'}],
+['presidents','Presidents\' Day (3rd Mon Feb)',{type:'nth',nth:3,wd:1,mon:2}],
+['stpat','St. Patrick\'s Day',{type:'fixed',md:'03-17'}],
+['mothers','Mother\'s Day (2nd Sun May)',{type:'nth',nth:2,wd:0,mon:5}],
+['memorial','Memorial Day (last Mon May)',{type:'nth',nth:-1,wd:1,mon:5}],
+['fathers','Father\'s Day (3rd Sun June)',{type:'nth',nth:3,wd:0,mon:6}],
+['juneteenth','Juneteenth',{type:'fixed',md:'06-19'}],
+['july4','Independence Day',{type:'fixed',md:'07-04'}],
+['labor','Labor Day (1st Mon Sep)',{type:'nth',nth:1,wd:1,mon:9}],
+['columbus','Columbus / Indigenous Peoples\' Day (2nd Mon Oct)',{type:'nth',nth:2,wd:1,mon:10}],
+['halloween','Halloween',{type:'fixed',md:'10-31'}],
+['election','Election Day (Tue after 1st Mon Nov)',{type:'election'}],
+['veterans','Veterans Day',{type:'fixed',md:'11-11'}],
+['thanksgiving','Thanksgiving (4th Thu Nov)',{type:'nth',nth:4,wd:4,mon:11}],
+['tgweekend','Thanksgiving weekend (Thu–Sun)',{type:'nth',nth:4,wd:4,mon:11,span:4}],
+['grp','Seasonal (approximate dates)'],
+['solsticew','Winter solstice (~Dec 21)',{type:'fixed',md:'12-21'}],
+['solstices','Summer solstice (~Jun 21)',{type:'fixed',md:'06-21'}],
+['equinoxs','Spring equinox (~Mar 20)',{type:'fixed',md:'03-20'}],
+['equinoxf','Fall equinox (~Sep 22)',{type:'fixed',md:'09-22'}]
+];
+// Returns start date of a rule in year y (before offset), or null.
+function baseStart(k,y){switch(k.type){
+case 'fixed':{const[m,d]=k.md.split('-').map(Number);return new Date(y,m-1,d)}
+case 'nth':return nthWd(y,k.mon,k.nth,k.wd);
+case 'easter':return addD(easter(y),k.eoff||0);
+case 'advent':{const c=new Date(y,11,25);return addD(c,-(c.getDay()||7)-21)}
+case 'election':{const m=nthWd(y,11,1,1);return addD(m,1)}}return null}
+function occ(k,y){const b=baseStart(k,y);if(!b)return null;const s=addD(b,k.off||0);
+let span=k.span||1;if(k.type==='advent'&&k.toEve){span=Math.round((new Date(y,11,24)-s)/864e5)+1}return{start:s,end:addD(s,span-1)}}
+function norm(k){if(!k.type)k.type='fixed';return k}
+// Nearest occurrence on or after date; 0 if inside a multi-day span.
+function nextOcc(k,d){norm(k);let best=null;for(const y of[d.getFullYear()-1,d.getFullYear(),d.getFullYear()+1]){const o=occ(k,y);if(!o)continue;
+let days;if(d>=o.start&&d<=o.end)days=0;else days=Math.round((o.start-d)/864e5);if(days>=0&&(!best||days<best.days))best={days,o}}return best}
+function nearestKey(iso){if(!state.dates.length||!iso)return null;const d=new Date(iso+'T00:00');let best=null;
+for(const k of state.dates){const n=nextOcc(k,d);if(n&&(!best||n.days<best.days))best={days:n.days,label:k.label}}return best}
+function ruleText(k){norm(k);let t;switch(k.type){
+case 'fixed':t=k.md;break;
+case 'nth':t=(k.nth===-1?'Last':['','1st','2nd','3rd','4th','5th'][k.nth])+' '+WDS[k.wd].slice(0,3)+' of '+MONS[k.mon-1];break;
+case 'easter':t=k.eoff?`Easter ${k.eoff>0?'+':''}${k.eoff} days`:'Easter';break;
+case 'advent':t='Advent';break;case 'election':t='Election Day';break}
+if(k.off)t+=`, offset ${k.off>0?'+':''}${k.off}`;const sp=k.toEve?'to Dec 24':(k.span>1?k.span+' days':'');if(sp)t+=` (${sp})`;return t}
+const fmt=d=>MON[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear();
+function updDays(){const n=nearestKey($('f_date').value);$('f_days').value=n?`${n.days} to ${n.label}`:''}
+$('f_date').onchange=updDays;
+[['fear','fear'],['shame','shame'],['help','help'],['stress','stress']].forEach(([f,v])=>$('f_'+f).oninput=()=>$('v_'+v).textContent=$('f_'+f).value);
+const F=['date','code','images','fear','shame','help','body','spo2','spike','awake','stress','routine','before','notes'];
+function resetForm(){editId=null;F.forEach(f=>{const el=$('f_'+f);el.value=el.type==='range'?0:''});$('f_lucid').checked=$('f_escape').checked=false;$('f_date').value=today();
+['fear','shame','help','stress'].forEach(x=>$('v_'+x).textContent='0');$('formTitle').textContent='New entry';$('cancelEdit').classList.add('hide');updDays()}
+$('cancelEdit').onclick=resetForm;
+$('saveBtn').onclick=async()=>{if(!$('f_date').value){$('saveMsg').textContent='Add a date.';return}
+const e={id:editId||crypto.randomUUID()};F.forEach(f=>e[f]=$('f_'+f).value.trim());e.lucid=$('f_lucid').checked;e.escape=$('f_escape').checked;e.code=e.code.toUpperCase();
+if(editId)state.entries=state.entries.map(x=>x.id===editId?e:x);else state.entries.push(e);
+await persist();$('saveMsg').textContent='Saved.';setTimeout(()=>$('saveMsg').textContent='',2000);resetForm();renderAll()};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function renderAll(){renderLog();renderDates();$('codes').innerHTML=[...new Set(state.entries.map(e=>e.code).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('')}
+function renderLog(){const q=$('filter').value.toLowerCase();const rows=[...state.entries].sort((a,b)=>b.date.localeCompare(a.date)).filter(e=>!q||JSON.stringify(e).toLowerCase().includes(q));
+$('logEmpty').classList.toggle('hide',rows.length>0);
+$('logBody').innerHTML=rows.map(e=>{const n=nearestKey(e.date);return`<tr><td>${esc(e.date)}</td><td>${n?n.days+' ('+esc(n.label)+')':'—'}</td><td>${esc(e.code)}</td><td>${esc(e.images)}</td><td>${e.fear}/${e.shame}/${e.help}</td><td>${e.lucid?'Y':'N'}</td><td>${e.escape?'Y':'N'}</td><td>${esc(e.body)}</td><td>${esc(e.spo2)}</td><td style="white-space:nowrap"><button data-ed="${e.id}">Edit</button> <button class="w" data-del="${e.id}">Delete</button></td></tr>`}).join('');
+document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>editEntry(b.dataset.ed));
+document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(confirm('Delete this entry?')){state.entries=state.entries.filter(x=>x.id!==b.dataset.del);await persist();renderAll()}})}
+$('filter').oninput=renderLog;
+function editEntry(id){const e=state.entries.find(x=>x.id===id);editId=id;F.forEach(f=>$('f_'+f).value=e[f]??'');$('f_lucid').checked=e.lucid;$('f_escape').checked=e.escape;
+['fear','shame','help','stress'].forEach(x=>$('v_'+x).textContent=$('f_'+x).value);$('formTitle').textContent='Edit entry';$('cancelEdit').classList.remove('hide');updDays();tab('new')}
+
+function renderDates(){const now=new Date();now.setHours(0,0,0,0);
+const rows=state.dates.map(k=>({k,n:nextOcc(k,now)})).sort((a,b)=>(a.n?a.n.days:9999)-(b.n?b.n.days:9999));
+$('kdBody').innerHTML=rows.map(({k,n})=>{let nx='—';if(n){nx=fmt(n.o.start);if(+n.o.end!==+n.o.start)nx+=' – '+fmt(n.o.end)}
+return`<tr><td>${esc(ruleText(k))}</td><td>${esc(k.label)}</td><td>${nx}</td><td>${n?(n.days===0?'now':n.days+' days'):'—'}</td><td><button class="w" data-kd="${k.id}">Remove</button></td></tr>`}).join('')||'<tr><td colspan="5" class="m">No key dates yet.</td></tr>';
+document.querySelectorAll('[data-kd]').forEach(b=>b.onclick=async()=>{state.dates=state.dates.filter(x=>x.id!==b.dataset.kd);await persist();renderAll();updDays()})}
+$('kd_mon').innerHTML=MONS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');
+(function(){let h='',open=false;for(const p of PRESETS){if(p[0]==='grp'){if(open)h+='</optgroup>';h+=`<optgroup label="${p[1]}">`;open=true}else h+=`<option value="${p[0]}">${p[1]}</option>`}$('kd_preset').innerHTML=h+'</optgroup>'})();
+function kdShow(){const t=$('kd_type').value;$('w_preset').classList.toggle('hide',t!=='preset');$('w_md').classList.toggle('hide',t!=='fixed');$('w_nth').classList.toggle('hide',t!=='nth');$('w_easter').classList.toggle('hide',t!=='easter');
+const p=PRESETS.find(x=>x[0]===$('kd_preset').value);const adv=t==='preset'&&p[2].toEve;$('kd_span').disabled=adv;
+if(t==='preset'){$('kd_off').value=p[2].off||0;$('kd_span').value=p[2].span||1}kdPreview()}
+function kdBuild(){const t=$('kd_type').value;let r;
+if(t==='preset'){const p=PRESETS.find(x=>x[0]===$('kd_preset').value);r={...p[2],name:p[1].replace(/\s*\(.*\)$/,'')}}
+else if(t==='fixed'){const m=$('kd_md').value.trim().match(/^(\d{1,2})[-\/](\d{1,2})$/);if(!m||+m[1]<1||+m[1]>12||+m[2]<1||+m[2]>31)return null;r={type:'fixed',md:String(+m[1]).padStart(2,'0')+'-'+String(+m[2]).padStart(2,'0')}}
+else if(t==='nth')r={type:'nth',nth:+$('kd_nth').value,wd:+$('kd_wd').value,mon:+$('kd_mon').value};
+else r={type:'easter',eoff:+$('kd_eoff').value||0};
+r.off=+$('kd_off').value||0;if(!r.toEve)r.span=Math.min(60,Math.max(1,+$('kd_span').value||1));return r}
+function kdPreview(){const r=kdBuild();if(!r){$('kdPreview').textContent='';return}const y=new Date().getFullYear();
+$('kdPreview').textContent='Dates: '+[y,y+1,y+2].map(yy=>{const o=occ(r,yy);return o?(+o.end===+o.start?fmt(o.start):fmt(o.start)+' – '+fmt(o.end)):yy+': none'}).join(' · ')}
+$('kd_type').onchange=()=>{$('kd_off').value=0;$('kd_span').value=1;kdShow()};$('kd_preset').onchange=kdShow;['kd_nth','kd_wd','kd_mon'].forEach(i=>$(i).onchange=kdPreview);
+['kd_md','kd_eoff','kd_off','kd_span'].forEach(i=>$(i).oninput=kdPreview);
+$('kdAdd').onclick=async()=>{const r=kdBuild();if(!r){alert('Use MM-DD, for example 12-13.');return}
+r.id=crypto.randomUUID();r.label=$('kd_label').value.trim()||r.name||'key';delete r.name;state.dates.push(r);
+$('kd_md').value=$('kd_label').value='';await persist();renderAll();updDays()};
+
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function renderReview(){const years=[...new Set(state.entries.map(e=>e.date.slice(0,4)))].sort().reverse();const cur=$('rvYear').value;
+$('rvYear').innerHTML='<option value="all">All years</option>'+years.map(y=>`<option>${y}</option>`).join('');if(cur&&[...$('rvYear').options].some(o=>o.value===cur))$('rvYear').value=cur;
+const y=$('rvYear').value;const E=state.entries.filter(e=>y==='all'||e.date.startsWith(y));
+const cnt=Array(12).fill(0);E.forEach(e=>cnt[+e.date.slice(5,7)-1]++);const mx=Math.max(1,...cnt);
+$('rvMonths').innerHTML=cnt.map((c,i)=>`<div class="row" style="flex-wrap:nowrap"><span style="width:36px" class="m">${MON[i]}</span><div class="bar" style="width:${c/mx*70}%;min-width:${c?4:0}px"></div><span class="m">${c||''}</span></div>`).join('');
+const codes=[...new Set(E.map(e=>e.code||'(none)'))].sort();
+$('rvCodes').innerHTML=codes.length?`<tr><th>Code</th>${MON.map(m=>`<th>${m}</th>`).join('')}</tr>`+codes.map(c=>{const r=Array(12).fill(0);E.filter(e=>(e.code||'(none)')===c).forEach(e=>r[+e.date.slice(5,7)-1]++);return`<tr><td>${esc(c)}</td>${r.map(v=>`<td>${v||''}</td>`).join('')}</tr>`}).join(''):'<tr><td class="m">No entries.</td></tr>';
+const buckets=[['0–3',0,3],['4–7',4,7],['8–14',8,14],['15–30',15,30],['31+',31,999]];
+const lead=buckets.map(([n,a,b])=>{const xs=E.filter(e=>{const k=nearestKey(e.date);return k&&k.days>=a&&k.days<=b});const av=f=>xs.length?(xs.reduce((s,e)=>s+(+e[f]||0),0)/xs.length).toFixed(1):'—';return`<tr><td>${n} days</td><td>${xs.length}</td><td>${av('fear')}</td><td>${av('shame')}</td><td>${av('help')}</td></tr>`});
+$('rvLead').innerHTML=state.dates.length?'<tr><th>Before key date</th><th>Entries</th><th>Fear</th><th>Shame</th><th>Helpless</th></tr>'+lead.join(''):'<tr><td class="m">Add key dates to see this.</td></tr>';
+const n=E.length;if(!n){$('rvOther').textContent='No entries for this period.';return}
+const pct=f=>Math.round(E.filter(e=>e[f]).length/n*100);const sp=E.filter(e=>e.spike==='Yes').length;
+const st=E.filter(e=>e.stress!=='');const hi=st.filter(e=>+e.stress>=7),lo=st.filter(e=>+e.stress<7);const avgI=a=>a.length?(a.reduce((s,e)=>s+Math.max(+e.fear,+e.shame,+e.help),0)/a.length).toFixed(1):'—';
+const sp2=E.map(e=>+e.spo2).filter(Boolean);
+$('rvOther').innerHTML=`${n} entries. Lucid: ${pct('lucid')}%. Woke to escape: ${pct('escape')}%. Pulse spike reported: ${sp}.<br>
+Peak intensity after high-stress days (7+): ${avgI(hi)}; after lower-stress days: ${avgI(lo)}.<br>
+${sp2.length?`Lowest SpO₂ logged: ${Math.min(...sp2)}%; average of nightly lows: ${(sp2.reduce((a,b)=>a+b,0)/sp2.length).toFixed(1)}%.`:''}`}
+$('rvYear').onchange=renderReview;
+
+$('saveSettings').onclick=async()=>{state.settings.idle=Math.max(1,+$('s_idle').value||5);await persist();bumpIdle();$('setMsg').textContent='Settings saved.'};
+$('exportBtn').onclick=async()=>{const blob=new Blob([await sealed()],{type:'text/plain'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='notes-backup.txt';a.click()};
+let importMode=null;$('importBtn').onclick=()=>{importMode='app';$('fileIn').click()};$('importLocked').onclick=e=>{e.preventDefault();importMode='lock';$('fileIn').click()};
+$('fileIn').onchange=async()=>{const f=$('fileIn').files[0];if(!f)return;const raw=await f.text();$('fileIn').value='';
+const pw=prompt('Passphrase for this backup:');if(!pw)return;
+try{const r=await openVault(raw,pw);if(!confirm('Replace the data on this device with this backup?'))return;cryptoKey=r.k;salt=r.s;state=r.data;await persist();enterApp();alert('Backup restored.')}catch(e){alert('Could not open that backup with that passphrase.')}};
+$('chPw').onclick=async()=>{const a=$('np1').value;if(a.length<6||a!==$('np2').value){$('setMsg').textContent='Passphrases must match and be at least 6 characters.';return}
+salt=crypto.getRandomValues(new Uint8Array(16));cryptoKey=await derive(a,salt);await persist();$('np1').value=$('np2').value='';$('setMsg').textContent='Passphrase changed.'};
+$('wipe').onclick=()=>{if(confirm('Erase all entries and key dates on this device? This cannot be undone.')&&confirm('Are you sure?')){localStorage.removeItem(KEY);showLock()}};
+kdShow();showLock();
+</script></body></html>
